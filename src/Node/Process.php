@@ -5,11 +5,9 @@ $exports['argv'] = function() {
     return $argv ?? [];
 };
 
-$exports['setEnvImpl'] = function($key) {
-    return function($val) {
-        return function() use ($key, $val) {
-            putenv("$key=$val");
-        };
+$exports['setEnvImpl'] = function($key, $val) {
+    return function() use ($key, $val) {
+        putenv("$key=$val");
     };
 };
 
