@@ -40,19 +40,24 @@ $exports['stderrIsTTY'] = defined('STDERR') && function_exists('posix_isatty') ?
 $exports['version'] = phpversion();
 
 $exports['nextTickImpl'] = function($cb) {
-    if (class_exists('\\Revolt\\EventLoop')) {
-        \Revolt\EventLoop::queue($cb);
-    } else {
-        $cb();
-    }
+    return function() use ($cb) {
+        if (class_exists('\\Revolt\\EventLoop')) {
+            \Revolt\EventLoop::queue($cb);
+        } else {
+            $cb();
+        }
+    };
 };
 
 $exports['nextTickCbImpl'] = function($cb, $args) {
-    if (class_exists('\\Revolt\\EventLoop')) {
-        \Revolt\EventLoop::queue(function() use ($cb, $args) { $cb($args); });
-    } else {
-        $cb($args);
-    }
+    return function() use ($cb, $args) {
+        if (class_exists('\\Revolt\\EventLoop')) {
+            \Revolt\EventLoop::queue(function() use ($cb, $args) { $eff = $cb($args); $eff(); });
+        } else {
+            $eff = $cb($args);
+            $eff();
+        }
+    };
 };
 
 $exports['cwd'] = function() { return getcwd(); };
