@@ -6,13 +6,15 @@ $exports['argv'] = function () {
 };
 
 $exports['setEnvImpl'] = function ($key, $val) {
-    return function () use ($key, $val) {
-        putenv("$key=$val");
-    };
+    putenv("$key=$val");
+};
+
+$exports['unsetEnvImpl'] = function ($key) {
+    putenv($key);
 };
 
 $exports['unsafeGetEnv'] = function () {
-    return (object) (getenv() ?: []);
+    return getenv() ?: [];
 };
 
 $exports['stdin'] = defined('STDIN') ? STDIN : fopen('php://stdin', 'r');
@@ -36,7 +38,7 @@ $exports['exitImpl'] = function ($code) {
 $exports['process'] = (object) [];
 $exports['debugPort'] = 9229;
 $exports['pid'] = getmypid();
-$exports['platformStr'] = PHP_OS;
+$exports['platformStr'] = strtolower(PHP_OS_FAMILY === 'Windows' ? 'win32' : PHP_OS);
 $exports['ppid'] = function_exists('posix_getppid') ? posix_getppid() : 0;
 $exports['stdinIsTTY'] =
     defined('STDIN') && function_exists('posix_isatty') ? posix_isatty(STDIN) : false;
@@ -77,7 +79,7 @@ $exports['chdirImpl'] = function ($dir) {
     return chdir($dir);
 };
 $exports['getEnv'] = function () {
-    return (object) (getenv() ?: []);
+    return getenv() ?: [];
 };
 $exports['getUidImpl'] = function () {
     return function_exists('posix_getuid') ? posix_getuid() : 0;
@@ -102,10 +104,10 @@ $exports['getExitCodeImpl'] = function () {
     return 0;
 };
 $exports['execArgv'] = function () {
-    return '';
+    return [];
 };
 $exports['execPath'] = function () {
-    return '';
+    return PHP_BINARY;
 };
 $exports['config'] = function () {
     return (object) [];
@@ -120,7 +122,6 @@ $dummyProcess = [
     'cpuUsage',
     'cpuUsageDiffImpl',
     'disconnectImpl',
-    'unsetEnvImpl',
     'setExitCodeImpl',
     'hasUncaughtExceptionCaptureCallback',
     'killImpl',
